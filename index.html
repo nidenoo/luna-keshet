@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>לונה קשת</title>
+<style>
+  :root { --ink: #27304a; --paper: #fffaf0; --soft: #ece5d6; --mut: #69708a; --go: #1f7a5c; --sun: #ffc94d; --bad: #c23b31; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fc6dd; }
+  body { font-family: "Heebo", "Rubik", system-ui, "Segoe UI", Arial, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+  canvas { display: block; touch-action: none; }
+  button { border: 0; border-radius: 12px; min-height: 44px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 700; background: var(--go); color: #fff; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--sun); }
+  button.soft { background: var(--soft); color: var(--ink); }
+  button.bad { background: var(--bad); }
+  button:disabled { background: #d8d2c4; color: #746f64; cursor: default; }
+  .num { direction: ltr; display: inline-block; font-variant-numeric: tabular-nums; }
+  #hud { position: fixed; inset: 0; pointer-events: none; padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }
+  #hud button { pointer-events: auto; }
+  #top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  #cash { background: var(--paper); border-radius: 14px; padding: 5px 14px; font-size: 24px; font-weight: 800; color: var(--go); }
+  #cash.red { color: var(--bad); }
+  #ticket { background: var(--sun); color: var(--ink); }
+  #pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill { background: #27304ae0; color: #fff; border-radius: 10px; padding: 4px 9px; font-size: 13px; font-weight: 600; }
+  #goal { align-self: flex-start; max-width: 78%; background: var(--paper); color: var(--ink); text-align: start; font-size: 13px; line-height: 1.3; padding: 7px 12px; min-height: 40px; }
+  #goal.done { background: var(--sun); }
+  #toasts { display: grid; gap: 5px; justify-items: center; margin-top: 4px; }
+  #toasts div { background: #27304af0; color: #fff; border-radius: 12px; padding: 9px 14px; font-size: 15px; font-weight: 600; max-width: 94%; text-align: center; }
+  #toasts div.bad { background: #a8322a; }
+  #gap { flex: 1; }
+  #side { display: flex; justify-content: space-between; align-items: flex-end; }
+  #side > div { display: flex; flex-direction: column; gap: 6px; }
+  #side button { background: var(--paper); color: var(--ink); min-width: 48px; padding: 0 10px; }
+  #bar { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 6px; }
+  #bar button { background: var(--paper); color: var(--ink); min-height: 52px; padding: 0 4px; }
+  #bar #bBuild { background: var(--go); color: #fff; font-size: 17px; }
+  #place { background: var(--paper); border-radius: 16px; padding: 10px 12px; pointer-events: auto; display: grid; gap: 8px; }
+  #place p { margin: 0; font-size: 14px; } #place p b { font-size: 16px; }
+  #place .btns { display: flex; gap: 6px; } #place .btns button { flex: 1; padding: 0 6px; }
+  [hidden] { display: none !important; }
+  .sheet { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: #1b223899; touch-action: auto; }
+  .sheet.low { background: none; pointer-events: none; } .sheet.low .card { pointer-events: auto; max-height: 62%; box-shadow: 0 -4px 24px #1b223855; }
+  .card { width: min(600px, 100%); max-height: 88%; min-height: 0; position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 20px 20px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .head { display: flex; align-items: center; gap: 10px; } .head h2 { margin: 0; font-size: 21px; flex: 1; } .head .num { color: var(--go); font-weight: 800; }
+  .tabs { display: flex; gap: 5px; overflow-x: auto; margin: 10px 0 6px; flex: none; touch-action: pan-x; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; background: var(--soft); color: var(--ink); font-size: 14px; padding: 0 12px; min-height: 42px; } .tabs button[aria-selected=true] { background: var(--ink); color: #fff; }
+  .body { flex: 0 1 auto; -webkit-overflow-scrolling: touch; padding-bottom: 14px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; min-height: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .item { background: #fff; color: var(--ink); text-align: start; padding: 8px 10px 10px; border-radius: 14px; display: flex; flex-direction: column; font-weight: 400; border: 1px solid #e6decd; }
+  .item img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 9px; background: #cfe6ee; }
+  .item b { font-size: 15px; margin-top: 6px; } .item small { color: var(--mut); font-size: 12.5px; line-height: 1.35; flex: 1; }
+  .item .cost { font-weight: 800; color: var(--go); margin-top: 4px; font-size: 15px; } .item.poor .cost { color: var(--bad); } .item.lock { background: #f4efe3; } .item.lock img { filter: saturate(.7); } .item.lock .cost { color: var(--ink); }
+  .item .tag { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 5px 8px; margin-top: 6px; font-size: 12.5px; font-weight: 700; text-align: center; } .item .tag.on { background: var(--sun); }
+  .sec { grid-column: 1 / -1; margin: 8px 0 0; font-size: 15px; } .sec small { color: var(--mut); font-weight: 400; }
+  #more { position: absolute; inset-inline: 0; bottom: 0; height: 74px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(#fffaf000, #fffaf0 75%); pointer-events: none; } #more button { pointer-events: auto; min-height: 40px; background: var(--ink); font-size: 14px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #e6decd; } .row:first-child { border-top: 0; }
+  .row > div:first-child { flex: 1; min-width: 0; } .row b { font-size: 16px; } .row small { display: block; color: var(--mut); font-size: 13px; line-height: 1.4; }
+  .step { display: flex; align-items: center; gap: 8px; flex: none; } .step button { min-width: 44px; padding: 0; font-size: 20px; } .step .num { min-width: 46px; text-align: center; font-size: 18px; font-weight: 800; }
+  .meter { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; margin-top: 5px; } .meter i { display: block; height: 100%; background: var(--go); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } td, th { padding: 5px 2px; border-top: 1px solid #e6decd; text-align: start; } td:not(:first-child), th:not(:first-child) { text-align: end; direction: ltr; font-variant-numeric: tabular-nums; } .neg { color: var(--bad); } tr.sum td { font-weight: 800; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; } .stats div { background: #fff; border: 1px solid #e6decd; border-radius: 10px; padding: 6px 8px; font-size: 12.5px; color: var(--mut); } .stats b { display: block; color: var(--ink); font-size: 17px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .acts button { flex: 1 1 30%; padding: 0 8px; }
+  #boot { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; gap: 12px; text-align: center; padding: 30px; background: #27304a; color: #fffaf0; font-size: 20px; } #boot h1 { margin: 0; font-size: 44px; color: var(--sun); } #boot small { font-size: 13px; opacity: .8; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="hud">
+  <div id="top"><div id="cash" class="num">$0</div><div><button id="ticket"></button></div></div>
+  <div id="pills"><span class="pill" id="pGuests"></span><span class="pill" id="pHappy"></span><span class="pill" id="pDay"></span></div>
+  <button id="goal"></button>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="gap"></div>
+  <div id="side"><div><button id="speed" aria-label="מהירות"></button><button id="pause">עצירה</button></div><div><button id="zin" aria-label="התקרבות">+</button><button id="zout" aria-label="התרחקות">−</button><button id="turn">סיבוב</button></div></div>
+  <div id="bar"><button id="bBuild">בנייה</button><button id="bPath">שבילים</button><button id="bLand">קרקע</button><button id="bManage">ניהול</button></div>
+  <div id="place" hidden><p id="placeText"></p><div class="btns" id="placeBtns"></div></div>
+</div>
+<div id="sheet" class="sheet" hidden><div class="card" role="dialog"><div class="head"><h2 id="sTitle"></h2><span id="sCash" class="num"></span><button id="sClose" class="soft">סגירה</button></div><div class="tabs" id="sTabs" role="tablist"></div><div class="body" id="sBody"></div><div id="more" hidden><button>יש עוד למטה ↓</button></div></div></div>
+<div id="boot"><h1>לונה קשת</h1><span id="bootText">הפארק נפתח…</span><small id="bootInfo" dir="ltr"></small></div>
+<script>
+  var booted = false;
+  function bootFail(t, i) { document.getElementById("boot").style.display = "grid"; document.getElementById("bootText").textContent = t; document.getElementById("bootInfo").textContent = i || ""; }
+  addEventListener("error", function (e) { if (e.message) bootFail("משהו השתבש. רעננו את העמוד.", e.message + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno); });
+  addEventListener("unhandledrejection", function (e) { bootFail("משהו השתבש. רעננו את העמוד.", String(e.reason && e.reason.message || e.reason)); });
+  setTimeout(function () { if (!booted) document.getElementById("bootText").textContent = "הטעינה איטית. בדקו שיש אינטרנט בטלפון"; }, 9000);
+</script>
+<script type="module" src="game.js?v=3"></script>
+</body>
+</html>
