@@ -52,7 +52,7 @@
   .item img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 9px; background: #cfe6ee; }
   .item b { font-size: 15px; margin-top: 6px; } .item small { color: var(--mut); font-size: 12.5px; line-height: 1.35; flex: 1; }
   .item .cost { font-weight: 800; color: var(--go); margin-top: 4px; font-size: 15px; } .item.poor .cost { color: var(--bad); } .item.lock { background: #f4efe3; } .item.lock img { filter: saturate(.7); } .item.lock .cost { color: var(--ink); }
-  .item .tag { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 5px 8px; margin-top: 6px; font-size: 12.5px; font-weight: 700; text-align: center; } .item .tag.on { background: var(--sun); }
+  .item .tag { background: var(--soft); color: var(--ink); border-radius: 8px; padding: 5px 8px; margin-top: 6px; font-size: 12.5px; font-weight: 700; text-align: center; } .item .tag.on { background: var(--sun); } .item .tag.have { background: #d5ecdf; color: #14573f; }
   .sec { grid-column: 1 / -1; margin: 8px 0 0; font-size: 15px; } .sec small { color: var(--mut); font-weight: 400; }
   #more { position: absolute; inset-inline: 0; bottom: 0; height: 74px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(#fffaf000, #fffaf0 75%); pointer-events: none; } #more button { pointer-events: auto; min-height: 40px; background: var(--ink); font-size: 14px; }
   .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #e6decd; } .row:first-child { border-top: 0; }
@@ -86,6 +86,6 @@
   addEventListener("unhandledrejection", function (e) { bootFail("משהו השתבש. רעננו את העמוד.", String(e.reason && e.reason.message || e.reason)); });
   setTimeout(function () { if (!booted) document.getElementById("bootText").textContent = "הטעינה איטית. בדקו שיש אינטרנט בטלפון"; }, 9000);
 </script>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=4"></script>
 </body>
 </html>
