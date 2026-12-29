@@ -1,6 +1,6 @@
 // כל הנתונים של המשחק: כאן משנים מחירים, קיבולת, שכר וקצב
 export const CONFIG = {
-  startCash: 7000, startTicket: 12, dayLength: 150, maxGuests: 260,
+  startCash: 7000, startTicket: 12, dayLength: 150, maxGuests: 350,
   pathCost: 10, landCost: 2500, landGrow: 1.28, sellBack: .6,
   guestSpeed: 3.1, staffSpeed: 3.6,
   loanStep: 5000, loanMax: 30000, loanRate: .03,
